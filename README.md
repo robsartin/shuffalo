@@ -88,18 +88,18 @@ Mode?
 > 2
 4-letter seed: arts
 arts
-abstr
-bracts
-bactris
-tribasic
-biasteric
+brats
+rabats
+bastard
+bastardy
+bastardly
 ```
 
 In **guesser** mode, type the 4-letter bag the puzzle gave you; after each round, type the new letter the puzzle added. The tool prints its guess for rounds 4 through 9.
 
 In **creator** mode, type a 4-letter seed; the tool prints a full 4→9 chain.
 
-> **Note:** the vendored dictionary ([ADR 0003](docs/adr/0003-word-list-source.md)) is permissive and includes archaic entries. Chains may contain obscure words — see [#6](https://github.com/robsartin/shuffalo/issues/6) for the curated-dictionary follow-up.
+The dictionary is the [ENABLE word list](https://github.com/dolph/dictionary/blob/master/enable1.txt) — ~172k curated English words used by several Scrabble dictionaries ([ADR 0013](docs/adr/0013-word-list-enable.md)).
 
 ## Development
 
