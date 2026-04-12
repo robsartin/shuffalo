@@ -47,6 +47,59 @@ describe("App — hint flow", () => {
   });
 });
 
+describe("App — Shuffle and incorrect Submit clear the current guess", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === "/api/games") {
+          return new Response(
+            JSON.stringify({ game_id: "g-1", bag: "arts", round: 4, max_length: 9 }),
+            { status: 201 },
+          );
+        }
+        if (url.endsWith("/guess") && init) {
+          return new Response(
+            JSON.stringify({ correct: false, bag: "arts", round: 4, done: false }),
+            { status: 200 },
+          );
+        }
+        return new Response("{}", { status: 200 });
+      }),
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("Shuffle clears the current guess", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.click(screen.getByRole("button", { name: /shuffle/i }));
+
+    // All four slots are empty after Shuffle.
+    for (const pos of [0, 1, 2, 3]) {
+      expect(screen.getByRole("button", { name: `focus position ${pos}` })).toBeInTheDocument();
+    }
+  });
+
+  test("incorrect Submit clears the current guess", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.keyDown(window, { key: "t" });
+    fireEvent.keyDown(window, { key: "s" });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "focus position 0" })).toBeInTheDocument();
+    });
+  });
+});
+
 describe("App — keyboard + entry-area editing", () => {
   beforeEach(() => {
     vi.stubGlobal(

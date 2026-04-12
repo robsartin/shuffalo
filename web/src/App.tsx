@@ -101,6 +101,10 @@ export function App() {
         bag: result.bag ?? game.bag,
         done: result.done,
       });
+    } else {
+      // Wrong guess — keep the bag but reset the entry so user can retype.
+      setSlots((prev) => prev.map(() => null));
+      setCursor(0);
     }
   }, [game, slots, wheel]);
 
@@ -195,7 +199,10 @@ export function App() {
   }, [game, wheel, cursor, slots.length, submit]);
 
   const reshuffle = useCallback(() => {
-    if (game) setWheel(shuffleLetters(game.bag));
+    if (!game) return;
+    setWheel(shuffleLetters(game.bag));
+    setSlots((prev) => prev.map(() => null));
+    setCursor(0);
   }, [game]);
 
   useEffect(() => {
