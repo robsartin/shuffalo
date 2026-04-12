@@ -1,12 +1,13 @@
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import lru_cache
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 
 from shuffalo.create import build_chain
 from shuffalo.dictionary import load_default_index
+from shuffalo.play import solve
 
 
 @lru_cache(maxsize=1)
@@ -43,6 +44,17 @@ class CreateGameResponse(BaseModel):
     max_length: int
 
 
+class GuessRequest(BaseModel):
+    word: str
+
+
+class GuessResponse(BaseModel):
+    correct: bool
+    bag: str | None
+    round: int
+    done: bool
+
+
 app = FastAPI(title="Shuffalo", version="0.0.0")
 
 
@@ -63,8 +75,6 @@ def create_game(
         rng_seed=req.rng_seed,
     )
     if chain is None:
-        from fastapi import HTTPException
-
         raise HTTPException(status_code=422, detail=f"no chain found from seed {req.seed!r}")
     game_id = str(uuid.uuid4())
     state = GameState(game_id=game_id, chain=chain, max_length=req.max_length)
@@ -75,3 +85,21 @@ def create_game(
         round=state.round,
         max_length=state.max_length,
     )
+
+
+@app.post("/games/{game_id}/guess", response_model=GuessResponse)
+def guess(
+    game_id: str,
+    req: GuessRequest,
+    index: dict[str, list[str]] = Depends(get_index),
+) -> GuessResponse:
+    state = _games.get(game_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="game not found")
+    answers = solve(bag=state.bag, target_length=state.round, index=index)
+    if req.word.lower() in answers:
+        state.round += 1
+        done = state.round > state.max_length
+        next_bag = None if done else state.bag
+        return GuessResponse(correct=True, bag=next_bag, round=state.round, done=done)
+    return GuessResponse(correct=False, bag=state.bag, round=state.round, done=False)
