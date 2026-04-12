@@ -23,3 +23,10 @@ def test_run_creator_prints_each_word_of_the_chain_on_its_own_line(capsys):
     run_creator(seed="arts", index=idx, max_length=6)
     out = capsys.readouterr().out
     assert out.splitlines() == ["arts", "start", "starts"]
+
+
+def test_run_creator_reports_when_no_chain_exists(capsys):
+    idx = build_index(["arts"])
+    run_creator(seed="arts", index=idx, max_length=5)
+    out = capsys.readouterr().out
+    assert "no chain" in out.lower()
