@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from shuffalo.create import build_chain
 from shuffalo.dictionary import load_default_index
-from shuffalo.play import solve
+from shuffalo.play import NoAnswerAvailableError, hint, solve
 
 
 @lru_cache(maxsize=1)
@@ -53,6 +53,10 @@ class GuessResponse(BaseModel):
     bag: str | None
     round: int
     done: bool
+
+
+class HintResponse(BaseModel):
+    letter: str
 
 
 app = FastAPI(title="Shuffalo", version="0.0.0")
@@ -103,3 +107,25 @@ def guess(
         next_bag = None if done else state.bag
         return GuessResponse(correct=True, bag=next_bag, round=state.round, done=done)
     return GuessResponse(correct=False, bag=state.bag, round=state.round, done=False)
+
+
+@app.get("/games/{game_id}/hint", response_model=HintResponse)
+def get_hint(
+    game_id: str,
+    reveal_index: int = 0,
+    index: dict[str, list[str]] = Depends(get_index),
+) -> HintResponse:
+    state = _games.get(game_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="game not found")
+    try:
+        letter = hint(
+            bag=state.bag,
+            target_length=state.round,
+            index=index,
+            reveal_index=reveal_index,
+        )
+    except NoAnswerAvailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    state.hints_used += 1
+    return HintResponse(letter=letter)
