@@ -44,8 +44,18 @@ async function fetchHint(gameId: string, revealIndex: number): Promise<string | 
   return data.letter;
 }
 
+function shuffleLetters(bag: string): string[] {
+  const letters = bag.split("");
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+  return letters;
+}
+
 export function App() {
   const [game, setGame] = useState<Game | null>(null);
+  const [wheel, setWheel] = useState<string[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [lastGuess, setLastGuess] = useState<
     { word: string; correct: boolean } | null
@@ -82,7 +92,7 @@ export function App() {
   const submit = useCallback(async () => {
     if (!game) return;
     const word = selected
-      .map((i) => game.bag[parseInt(i, 10)])
+      .map((i) => wheel[parseInt(i, 10)])
       .join("")
       .toLowerCase();
     const result = await submitGuess(game.game_id, word);
@@ -104,11 +114,17 @@ export function App() {
     if (letter) setHint(letter);
   }, [game]);
 
+  const reshuffle = useCallback(() => {
+    if (game) setWheel(shuffleLetters(game.bag));
+  }, [game]);
+
   useEffect(() => {
-    // Clear guess + hint feedback on new bag.
+    // New bag → scramble the wheel + clear guess/hint feedback.
     if (game) {
+      setWheel(shuffleLetters(game.bag));
       setLastGuess(null);
       setHint(null);
+      setSelected([]);
     }
   }, [game?.bag]);
 
@@ -123,15 +139,19 @@ export function App() {
     );
   }
 
-  const bagLetters = game.bag.split("");
+  const guessSoFar = selected.map((i) => wheel[parseInt(i, 10)].toUpperCase()).join("");
   return (
     <main className="game">
       <h1>Shuffalo</h1>
       <p className="round">
         Round {game.round} — guess a {game.round}-letter word
       </p>
+      <p className="guess" aria-label="your guess">
+        <strong>{guessSoFar}</strong>
+        <span className="caret">{"_".repeat(Math.max(0, game.round - selected.length))}</span>
+      </p>
       <ul className="wheel">
-        {bagLetters.map((letter, i) => {
+        {wheel.map((letter, i) => {
           const on = selected.includes(String(i));
           return (
             <li key={i}>
@@ -146,16 +166,12 @@ export function App() {
           );
         })}
       </ul>
-      <p className="guess">
-        Your guess:{" "}
-        <strong>
-          {selected.map((i) => game.bag[parseInt(i, 10)].toUpperCase()).join("") ||
-            "(tap letters)"}
-        </strong>
-      </p>
       <div className="actions">
         <button onClick={() => setSelected([])} disabled={selected.length === 0}>
           Clear
+        </button>
+        <button onClick={reshuffle} disabled={game.done}>
+          Shuffle
         </button>
         <button onClick={requestHint} disabled={game.done}>
           Hint

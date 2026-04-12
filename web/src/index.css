@@ -63,9 +63,14 @@ h1 {
 }
 
 .guess {
-  font-size: 22px;
+  font-size: 28px;
   min-height: 1.4em;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.15em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.caret {
+  color: #aaa;
 }
 
 .actions {
