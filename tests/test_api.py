@@ -32,6 +32,22 @@ def test_post_games_creates_a_game_with_the_given_seed(tiny_index):
     assert isinstance(data["game_id"], str) and len(data["game_id"]) > 0
 
 
+def test_post_games_with_no_body_picks_a_random_seed(tiny_index):
+    client = TestClient(app)
+    response = client.post("/games", json={"max_length": 6})
+    assert response.status_code == 201
+    data = response.json()
+    # The tiny fixture only has "arts" as a 4-letter seed, so that's what's picked.
+    assert data["bag"] == "arts"
+    assert data["round"] == 4
+
+
+def test_post_games_returns_422_for_an_invalid_seed(tiny_index):
+    client = TestClient(app)
+    response = client.post("/games", json={"seed": "xyza", "max_length": 6})
+    assert response.status_code == 422
+
+
 def test_post_guess_correct_word_advances_the_round(tiny_index):
     client = TestClient(app)
     game_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
@@ -85,9 +101,9 @@ def test_games_older_than_the_ttl_are_evicted(tiny_index):
     app_module = sys.modules["shuffalo.api.app"]
 
     client = TestClient(app)
-    stale_id = client.post(
-        "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
-    ).json()["game_id"]
+    stale_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
+        "game_id"
+    ]
     assert stale_id in app_module._games
 
     # Age the game past the TTL by rewinding its created_at.

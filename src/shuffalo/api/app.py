@@ -1,3 +1,4 @@
+import random
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -46,9 +47,42 @@ def _expire_stale_games() -> None:
 
 
 class CreateGameRequest(BaseModel):
-    seed: str
+    seed: str | None = None
     max_length: int = 9
     rng_seed: int | None = None
+
+
+_SEED_ATTEMPTS = 50
+
+
+def _four_letter_words(index: dict[str, list[str]]) -> list[str]:
+    return [w for sig, ws in index.items() if len(sig) == 4 for w in ws]
+
+
+def _new_chain(
+    index: dict[str, list[str]],
+    max_length: int,
+    seed: str | None,
+    rng_seed: int | None,
+) -> list[str]:
+    if seed is not None:
+        chain = build_chain(seed=seed, index=index, max_length=max_length, rng_seed=rng_seed)
+        if chain is None:
+            raise HTTPException(status_code=422, detail=f"no chain found from seed {seed!r}")
+        return chain
+    rng = random.Random(rng_seed)
+    candidates = _four_letter_words(index)
+    if not candidates:
+        raise HTTPException(status_code=503, detail="dictionary has no 4-letter seeds")
+    for _ in range(_SEED_ATTEMPTS):
+        picked = rng.choice(candidates)
+        chain = build_chain(seed=picked, index=index, max_length=max_length, rng_seed=rng_seed)
+        if chain is not None:
+            return chain
+    raise HTTPException(
+        status_code=503,
+        detail=f"could not build a full chain in {_SEED_ATTEMPTS} seed attempts",
+    )
 
 
 class CreateGameResponse(BaseModel):
@@ -86,14 +120,15 @@ def create_game(
     req: CreateGameRequest,
     index: IndexDep,
 ) -> CreateGameResponse:
-    chain = build_chain(
-        seed=req.seed,
-        index=index,
-        max_length=req.max_length,
-        rng_seed=req.rng_seed,
-    )
-    if chain is None:
-        raise HTTPException(status_code=422, detail=f"no chain found from seed {req.seed!r}")
+    try:
+        chain = _new_chain(
+            index=index,
+            max_length=req.max_length,
+            seed=req.seed,
+            rng_seed=req.rng_seed,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     _expire_stale_games()
     game_id = str(uuid.uuid4())
     state = GameState(game_id=game_id, chain=chain, max_length=req.max_length)
