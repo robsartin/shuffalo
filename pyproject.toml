@@ -17,8 +17,14 @@ dev = [
   "ruff>=0.6",
 ]
 
+[project.scripts]
+shuffalo = "shuffalo.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+shuffalo = ["data/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

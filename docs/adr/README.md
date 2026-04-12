@@ -34,6 +34,8 @@ What becomes easier, harder, or different as a result.
 - [0008 — Branch protection on main](0008-branch-protection.md)
 - [0009 — 80% coverage floor](0009-coverage-floor.md)
 - [0010 — Lint/format tooling: Ruff](0010-lint-format-tooling.md)
+- [0011 — `ci` job is a required status check on `main`](0011-ci-required-status-check.md)
+- [0012 — `words_alpha.txt` lives inside the installable package](0012-package-data-location.md)
 
 ## Rules
 
