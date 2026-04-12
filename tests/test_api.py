@@ -80,17 +80,17 @@ def test_get_hint_returns_a_letter_from_a_valid_answer(tiny_index):
 
 
 def test_games_older_than_the_ttl_are_evicted(tiny_index):
-    from shuffalo.api import app as api_app
+    import shuffalo.api.app as app_module
 
     client = TestClient(app)
     stale_id = client.post(
         "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
     ).json()["game_id"]
-    assert stale_id in api_app._games
+    assert stale_id in app_module._games
 
     # Age the game past the TTL by rewinding its created_at.
-    api_app._games[stale_id].created_at -= api_app._TTL_SECONDS + 1
+    app_module._games[stale_id].created_at -= app_module._TTL_SECONDS + 1
 
     # Any subsequent request runs the janitor.
     client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0})
-    assert stale_id not in api_app._games
+    assert stale_id not in app_module._games
