@@ -1,0 +1,40 @@
+# Architecture Decision Records
+
+Every non-trivial design decision for Shuffalo lives here as a numbered MADR-style file.
+
+## Format
+
+```
+---
+Status: Proposed | Accepted | Superseded by ADR-XXXX
+Date: YYYY-MM-DD
+---
+
+# ADR NNNN: <short title>
+
+## Context
+Why this decision needs to be made, and what forces are at play.
+
+## Decision
+What we decided, stated affirmatively.
+
+## Consequences
+What becomes easier, harder, or different as a result.
+```
+
+## Index
+
+- [0001 — Language: Python 3.12](0001-language-python-3-12.md)
+- [0002 — Test stack: pytest + pytest-cov + hypothesis](0002-test-stack.md)
+- [0003 — Word-list source: vendored words_alpha.txt](0003-word-list-source.md)
+- [0004 — Anagram signature index](0004-anagram-signature-index.md)
+- [0005 — Create mode: DFS with backtracking](0005-create-mode-dfs.md)
+- [0006 — Play mode: subset-signature solver](0006-play-mode-solver.md)
+- [0007 — Project layout](0007-project-layout.md)
+- [0008 — Branch protection on main](0008-branch-protection.md)
+- [0009 — 80% coverage floor](0009-coverage-floor.md)
+
+## Rules
+
+- ADRs are immutable once Accepted. Change a decision by writing a new ADR that supersedes the old one.
+- The ADR is committed *before* the code that enacts it.
