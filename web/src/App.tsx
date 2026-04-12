@@ -85,38 +85,6 @@ export function App() {
     }
   }, []);
 
-  const clickWheelLetter = useCallback(
-    (idx: number) => {
-      if (!game || game.done) return;
-      if (usedWheelIndices.has(idx)) {
-        // Already on the board — clicking unselects it from its slot.
-        setSlots((prev) => {
-          const next = prev.slice();
-          const slot = next.findIndex((s) => s === idx);
-          if (slot >= 0) next[slot] = null;
-          return next;
-        });
-        return;
-      }
-      // Place at cursor; advance cursor to next empty slot.
-      setSlots((prev) => {
-        const next = prev.slice();
-        const target = prev[cursor] === null ? cursor : firstEmpty(prev, cursor);
-        if (target < 0) return prev;
-        next[target] = idx;
-        return next;
-      });
-      setCursor((c) => {
-        const after = firstEmpty(
-          slots.map((s, i) => (i === (slots[c] === null ? c : firstEmpty(slots, c)) ? 0 : s)),
-          c + 1,
-        );
-        return after < 0 ? c : after;
-      });
-    },
-    [game, slots, cursor, usedWheelIndices],
-  );
-
   const submit = useCallback(async () => {
     if (!game) return;
     if (slots.some((s) => s === null)) return;
@@ -289,18 +257,12 @@ export function App() {
           );
         })}
       </div>
-      <ul className="wheel">
+      <ul className="wheel" aria-label="available letters">
         {wheel.map((letter, i) => {
           const on = usedWheelIndices.has(i);
           return (
-            <li key={i}>
-              <button
-                onClick={() => clickWheelLetter(i)}
-                className={on ? "on" : "off"}
-                disabled={game.done}
-              >
-                {letter.toUpperCase()}
-              </button>
+            <li key={i} className={`tile ${on ? "on" : "off"}`} aria-hidden={on}>
+              {letter.toUpperCase()}
             </li>
           );
         })}
