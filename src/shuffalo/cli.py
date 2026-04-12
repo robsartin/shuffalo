@@ -1,3 +1,5 @@
+import argparse
+
 from shuffalo.create import build_chain
 from shuffalo.dictionary import load_default_index
 from shuffalo.play import solve
@@ -35,6 +37,11 @@ def run_guesser(*, index: dict[str, list[str]], max_length: int = 9) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        prog="shuffalo",
+        description="Play one game of Shuffalo (guesser or creator mode).",
+    )
+    parser.parse_args()
     index = load_default_index()
     mode = choose_mode()
     if mode == "guesser":

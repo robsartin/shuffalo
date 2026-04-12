@@ -1,3 +1,5 @@
+import pytest
+
 from shuffalo import cli as cli_module
 from shuffalo.cli import choose_mode, main, run_creator, run_guesser
 from shuffalo.index import build_index
@@ -77,3 +79,13 @@ def test_shuffalo_console_script_entry_point_is_registered():
 
 def test_shuffalo_is_runnable_as_a_module():
     import shuffalo.__main__  # noqa: F401  # must import without side effects
+
+
+def test_main_exits_cleanly_on_help_flag(capsys, monkeypatch):
+    import sys
+
+    monkeypatch.setattr(sys, "argv", ["shuffalo", "--help"])
+    with pytest.raises(SystemExit) as excinfo:
+        main()
+    assert excinfo.value.code == 0
+    assert "shuffalo" in capsys.readouterr().out.lower()
