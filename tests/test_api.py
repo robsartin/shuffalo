@@ -84,15 +84,36 @@ def test_post_guess_returns_404_when_game_does_not_exist(tiny_index):
     assert response.status_code == 404
 
 
-def test_get_hint_returns_a_letter_from_a_valid_answer(tiny_index):
+def test_get_hint_returns_an_unhinted_letter_with_position(tiny_index):
     client = TestClient(app)
     game_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
         "game_id"
     ]
 
-    response = client.get(f"/games/{game_id}/hint?reveal_index=0")
+    response = client.get(f"/games/{game_id}/hint")
     assert response.status_code == 200
-    assert response.json()["letter"] == "a"  # first letter of "arts" (only answer at round 4)
+    data = response.json()
+    # Round 4 answer is "arts"; the hint reveals some random letter at its
+    # correct position.
+    assert 0 <= data["position"] < 4
+    assert "arts"[data["position"]] == data["letter"]
+
+
+def test_get_hint_eventually_returns_404_when_all_letters_are_hinted(tiny_index):
+    client = TestClient(app)
+    game_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
+        "game_id"
+    ]
+
+    positions: set[int] = set()
+    for _ in range(4):
+        response = client.get(f"/games/{game_id}/hint")
+        assert response.status_code == 200
+        positions.add(response.json()["position"])
+    assert positions == {0, 1, 2, 3}
+
+    exhausted = client.get(f"/games/{game_id}/hint")
+    assert exhausted.status_code == 404
 
 
 def test_games_older_than_the_ttl_are_evicted(tiny_index):

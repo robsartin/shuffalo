@@ -22,7 +22,7 @@ describe("App — hint flow", () => {
           );
         }
         if (url.includes("/hint")) {
-          return new Response(JSON.stringify({ letter: "a" }), { status: 200 });
+          return new Response(JSON.stringify({ letter: "a", position: 0 }), { status: 200 });
         }
         throw new Error("unexpected fetch: " + url);
       }),
@@ -33,7 +33,7 @@ describe("App — hint flow", () => {
     vi.unstubAllGlobals();
   });
 
-  test("clicking Hint calls the API and reveals a letter", async () => {
+  test("clicking Hint places the revealed letter in its slot and locks it", async () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /start/i }));
 
@@ -42,8 +42,14 @@ describe("App — hint flow", () => {
     fireEvent.click(screen.getByRole("button", { name: /hint/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/hint: A/i)).toBeInTheDocument();
+      // The hint letter 'A' is locked at position 0.
+      expect(
+        screen.getByRole("button", { name: "hinted A at position 0" }),
+      ).toBeInTheDocument();
     });
+
+    // The locked slot is disabled — clicking shouldn't offer a remove affordance.
+    expect(screen.getByRole("button", { name: "hinted A at position 0" })).toBeDisabled();
   });
 });
 

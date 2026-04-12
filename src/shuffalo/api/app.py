@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from shuffalo.create import build_chain
 from shuffalo.dictionary import load_default_index
-from shuffalo.play import NoAnswerAvailableError, hint, solve
+from shuffalo.play import solve
 
 
 @lru_cache(maxsize=1)
@@ -29,6 +29,7 @@ class GameState:
     hints_used: int = 0
     max_length: int = 9
     created_at: float = field(default_factory=time.monotonic)
+    hinted_positions: set[int] = field(default_factory=set)
 
     @property
     def bag(self) -> str:
@@ -105,6 +106,7 @@ class GuessResponse(BaseModel):
 
 class HintResponse(BaseModel):
     letter: str
+    position: int
 
 
 app = FastAPI(title="Shuffalo", version="0.0.0")
@@ -153,6 +155,7 @@ def guess(
     answers = solve(bag=state.bag, target_length=state.round, index=index)
     if req.word.lower() in answers:
         state.round += 1
+        state.hinted_positions = set()
         done = state.round > state.max_length
         next_bag = None if done else state.bag
         return GuessResponse(correct=True, bag=next_bag, round=state.round, done=done)
@@ -160,22 +163,15 @@ def guess(
 
 
 @app.get("/games/{game_id}/hint", response_model=HintResponse)
-def get_hint(
-    game_id: str,
-    index: IndexDep,
-    reveal_index: int = 0,
-) -> HintResponse:
+def get_hint(game_id: str) -> HintResponse:
     state = _games.get(game_id)
     if state is None:
         raise HTTPException(status_code=404, detail="game not found")
-    try:
-        letter = hint(
-            bag=state.bag,
-            target_length=state.round,
-            index=index,
-            reveal_index=reveal_index,
-        )
-    except NoAnswerAvailableError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    answer = state.chain[state.round - len(state.chain[0])]
+    unhinted = [i for i in range(len(answer)) if i not in state.hinted_positions]
+    if not unhinted:
+        raise HTTPException(status_code=404, detail="all letters already hinted")
+    position = random.choice(unhinted)
+    state.hinted_positions.add(position)
     state.hints_used += 1
-    return HintResponse(letter=letter)
+    return HintResponse(letter=answer[position], position=position)

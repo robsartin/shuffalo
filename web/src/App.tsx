@@ -37,11 +37,10 @@ async function submitGuess(gameId: string, word: string): Promise<GuessResult> {
   return response.json();
 }
 
-async function fetchHint(gameId: string, revealIndex: number): Promise<string | null> {
-  const response = await fetch(`/api/games/${gameId}/hint?reveal_index=${revealIndex}`);
+async function fetchHint(gameId: string): Promise<{ letter: string; position: number } | null> {
+  const response = await fetch(`/api/games/${gameId}/hint`);
   if (!response.ok) return null;
-  const data: { letter: string } = await response.json();
-  return data.letter;
+  return response.json();
 }
 
 function shuffleLetters(bag: string): string[] {
@@ -67,7 +66,7 @@ export function App() {
   const [lastGuess, setLastGuess] = useState<
     { word: string; correct: boolean } | null
   >(null);
-  const [hint, setHint] = useState<string | null>(null);
+  const [lockedSlots, setLockedSlots] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
   const usedWheelIndices = useMemo(
@@ -110,24 +109,59 @@ export function App() {
 
   const requestHint = useCallback(async () => {
     if (!game) return;
-    const letter = await fetchHint(game.game_id, 0);
-    if (letter) setHint(letter);
-  }, [game]);
-
-  const clickSlot = useCallback((pos: number) => {
+    const reveal = await fetchHint(game.game_id);
+    if (!reveal) return;
     setSlots((prev) => {
-      if (prev[pos] === null) return prev;
+      // Find a wheel index for this letter that isn't already placed elsewhere.
+      const used = new Set(
+        prev
+          .map((s, i) => (s !== null && i !== reveal.position ? s : null))
+          .filter((v): v is number => v !== null),
+      );
+      let matchIdx = -1;
+      for (let i = 0; i < wheel.length; i++) {
+        if (wheel[i].toLowerCase() === reveal.letter.toLowerCase() && !used.has(i)) {
+          matchIdx = i;
+          break;
+        }
+      }
+      if (matchIdx < 0) return prev;
       const next = prev.slice();
-      next[pos] = null;
+      next[reveal.position] = matchIdx;
       return next;
     });
-    setCursor(pos);
-  }, []);
+    setLockedSlots((prev) => {
+      const next = new Set(prev);
+      next.add(reveal.position);
+      return next;
+    });
+    // Move cursor to next empty unlocked slot.
+    setCursor(() => {
+      // We can't read updated slots synchronously; recompute off the current slots array.
+      // Use the simplest heuristic: stay at current cursor; the input handlers will find
+      // an empty slot when the user types.
+      return cursor;
+    });
+  }, [game, wheel, cursor]);
+
+  const clickSlot = useCallback(
+    (pos: number) => {
+      if (lockedSlots.has(pos)) return;
+      setSlots((prev) => {
+        if (prev[pos] === null) return prev;
+        const next = prev.slice();
+        next[pos] = null;
+        return next;
+      });
+      setCursor(pos);
+    },
+    [lockedSlots],
+  );
 
   const clearAll = useCallback(() => {
-    setSlots((prev) => prev.map(() => null));
+    setSlots((prev) => prev.map((s, i) => (lockedSlots.has(i) ? s : null)));
     setCursor(0);
-  }, []);
+  }, [lockedSlots]);
 
   useEffect(() => {
     if (!game || game.done) return;
@@ -136,17 +170,10 @@ export function App() {
         setSlots((prev) => {
           const next = prev.slice();
           const c = cursor;
-          // Prefer erasing at cursor-1 (standard backspace); fall back to last filled.
+          // Prefer erasing at cursor-1 (standard backspace); fall back to last filled unlocked.
           let target = c > 0 ? c - 1 : -1;
-          if (target >= 0 && prev[target] === null) {
-            // cursor is just after a gap — find previous filled slot.
-            for (let i = target; i >= 0; i--) {
-              if (prev[i] !== null) {
-                target = i;
-                break;
-              }
-            }
-            if (prev[target] === null) target = -1;
+          while (target >= 0 && (prev[target] === null || lockedSlots.has(target))) {
+            target -= 1;
           }
           if (target < 0) return prev;
           next[target] = null;
@@ -174,7 +201,8 @@ export function App() {
       const key = e.key.toLowerCase();
       if (key.length !== 1 || !/[a-z]/.test(key)) return;
       setSlots((prev) => {
-        // Find an unused wheel letter matching the key.
+        // Don't write to locked slots; find an unlocked empty slot from cursor.
+        const isWritable = (i: number) => !lockedSlots.has(i);
         const used = new Set(prev.filter((s): s is number => s !== null));
         let matchIdx = -1;
         for (let i = 0; i < wheel.length; i++) {
@@ -185,10 +213,19 @@ export function App() {
         }
         if (matchIdx < 0) return prev;
         const next = prev.slice();
-        const target = prev[cursor] === null ? cursor : firstEmpty(prev, cursor);
+        let target = cursor;
+        if (!(prev[target] === null && isWritable(target))) {
+          target = firstEmpty(prev, cursor);
+          while (target >= 0 && !isWritable(target)) {
+            target = firstEmpty(prev, target + 1);
+          }
+        }
         if (target < 0) return prev;
         next[target] = matchIdx;
-        const newCursor = firstEmpty(next, target + 1);
+        let newCursor = firstEmpty(next, target + 1);
+        while (newCursor >= 0 && !isWritable(newCursor)) {
+          newCursor = firstEmpty(next, newCursor + 1);
+        }
         setCursor(newCursor < 0 ? target : newCursor);
         return next;
       });
@@ -196,23 +233,23 @@ export function App() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [game, wheel, cursor, slots.length, submit]);
+  }, [game, wheel, cursor, slots.length, submit, lockedSlots]);
 
   const reshuffle = useCallback(() => {
     if (!game) return;
     setWheel(shuffleLetters(game.bag));
-    setSlots((prev) => prev.map(() => null));
+    setSlots((prev) => prev.map((s, i) => (lockedSlots.has(i) ? s : null)));
     setCursor(0);
-  }, [game]);
+  }, [game, lockedSlots]);
 
   useEffect(() => {
-    // New bag → scramble the wheel + reset the input state.
+    // New bag → scramble the wheel + reset the input state + drop any locked hints.
     if (game) {
       setWheel(shuffleLetters(game.bag));
       setSlots(Array(game.round).fill(null));
       setCursor(0);
       setLastGuess(null);
-      setHint(null);
+      setLockedSlots(new Set());
     }
   }, [game?.bag, game?.round]);
 
@@ -240,13 +277,22 @@ export function App() {
         {slots.map((s, pos) => {
           const letter = s !== null ? wheel[s].toUpperCase() : null;
           const isCursor = pos === cursor;
+          const locked = lockedSlots.has(pos);
           if (letter !== null) {
+            const classes = ["slot", "filled"];
+            if (isCursor) classes.push("cursor");
+            if (locked) classes.push("locked");
             return (
               <button
                 key={pos}
-                className={`slot filled${isCursor ? " cursor" : ""}`}
+                className={classes.join(" ")}
                 onClick={() => clickSlot(pos)}
-                aria-label={`remove ${letter} at position ${pos}`}
+                aria-label={
+                  locked
+                    ? `hinted ${letter} at position ${pos}`
+                    : `remove ${letter} at position ${pos}`
+                }
+                disabled={locked}
               >
                 {letter}
               </button>
@@ -288,7 +334,6 @@ export function App() {
           Submit
         </button>
       </div>
-      {hint && <p className="hint">Hint: {hint.toUpperCase()}</p>}
       {lastGuess && (
         <p className={lastGuess.correct ? "correct" : "wrong"}>
           {lastGuess.correct ? "✓" : "✗"} {lastGuess.word}

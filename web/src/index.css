@@ -108,6 +108,14 @@ h1 {
   outline-offset: 2px;
 }
 
+.slot.locked {
+  background: #fff8d6;
+  border-color: #a88200;
+  color: #6a5100;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
 .actions {
   display: flex;
   gap: 12px;
