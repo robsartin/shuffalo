@@ -1,5 +1,6 @@
+import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Annotated
 
@@ -26,6 +27,7 @@ class GameState:
     round: int = 4
     hints_used: int = 0
     max_length: int = 9
+    created_at: float = field(default_factory=time.monotonic)
 
     @property
     def bag(self) -> str:
@@ -33,6 +35,14 @@ class GameState:
 
 
 _games: dict[str, GameState] = {}
+_TTL_SECONDS: float = 2 * 60 * 60  # 2 hours, per ADR 0017
+
+
+def _expire_stale_games() -> None:
+    now = time.monotonic()
+    stale = [gid for gid, state in _games.items() if now - state.created_at > _TTL_SECONDS]
+    for gid in stale:
+        del _games[gid]
 
 
 class CreateGameRequest(BaseModel):
@@ -84,6 +94,7 @@ def create_game(
     )
     if chain is None:
         raise HTTPException(status_code=422, detail=f"no chain found from seed {req.seed!r}")
+    _expire_stale_games()
     game_id = str(uuid.uuid4())
     state = GameState(game_id=game_id, chain=chain, max_length=req.max_length)
     _games[game_id] = state

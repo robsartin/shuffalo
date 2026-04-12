@@ -77,3 +77,20 @@ def test_get_hint_returns_a_letter_from_a_valid_answer(tiny_index):
     response = client.get(f"/games/{game_id}/hint?reveal_index=0")
     assert response.status_code == 200
     assert response.json()["letter"] == "a"  # first letter of "arts" (only answer at round 4)
+
+
+def test_games_older_than_the_ttl_are_evicted(tiny_index):
+    from shuffalo.api import app as api_app
+
+    client = TestClient(app)
+    stale_id = client.post(
+        "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
+    ).json()["game_id"]
+    assert stale_id in api_app._games
+
+    # Age the game past the TTL by rewinding its created_at.
+    api_app._games[stale_id].created_at -= api_app._TTL_SECONDS + 1
+
+    # Any subsequent request runs the janitor.
+    client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0})
+    assert stale_id not in api_app._games
