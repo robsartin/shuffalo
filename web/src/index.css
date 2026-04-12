@@ -94,8 +94,21 @@ h1 {
 
 .slot.empty {
   color: #aaa;
+  border: none;
   border-bottom: 2px solid #aaa;
+  border-radius: 0;
+  background: transparent;
   height: 40px;
+  cursor: pointer;
+}
+
+.slot.empty:hover {
+  color: #555;
+}
+
+.slot.cursor {
+  outline: 2px solid #0a7b2a;
+  outline-offset: 2px;
 }
 
 .actions {

@@ -87,7 +87,7 @@ describe("App — keyboard + entry-area editing", () => {
     expect(screen.getByLabelText(/your guess/i)).toHaveTextContent(/^A[^R]/);
   });
 
-  test("clicking a letter in the guess area removes it from that position", async () => {
+  test("clicking a filled slot clears only that position (gap-preserving)", async () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /start/i }));
     await screen.findByText(/round 4/i);
@@ -96,10 +96,13 @@ describe("App — keyboard + entry-area editing", () => {
     fireEvent.keyDown(window, { key: "r" });
     fireEvent.keyDown(window, { key: "t" });
 
-    // Click the "R" (middle letter) to remove it. Letters in the guess are buttons.
-    const rButton = screen.getByRole("button", { name: "remove R at position 1" });
-    fireEvent.click(rButton);
+    // Click the "R" at position 1 — it becomes an empty slot; A and T stay put.
+    fireEvent.click(screen.getByRole("button", { name: "remove R at position 1" }));
 
-    expect(screen.getByLabelText(/your guess/i)).toHaveTextContent(/^AT/);
+    // After the click, position 1 is empty and carries the "focus position 1" label.
+    expect(screen.getByRole("button", { name: "focus position 1" })).toBeInTheDocument();
+    // A at position 0 and T at position 2 both remain.
+    expect(screen.getByRole("button", { name: "remove A at position 0" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "remove T at position 2" })).toBeInTheDocument();
   });
 });
