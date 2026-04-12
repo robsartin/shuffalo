@@ -133,12 +133,21 @@ pip install -e '.[dev]'
 pytest
 ```
 
+The frontend has its own test suite under `web/`:
+
+```bash
+cd web
+npm ci
+npm test             # watch mode
+npm run test:coverage   # one-shot run with coverage gate (80%, ADR 0018)
+```
+
 ### How we work
 
 - **Pure TDD.** Every line of implementation is driven by one failing test. Commits read as `test: …` (red→green) or `refactor: …`. Failed attempts are abandoned rather than salvaged.
 - **ADR-first.** Non-trivial decisions land in `docs/adr/` as numbered MADR files *before* the enacting code.
 - **`main` is protected.** Every change lands via reviewed PR ([ADR 0008](docs/adr/0008-branch-protection.md)).
-- **80% coverage floor.** CI fails any PR that drops line coverage below 80% ([ADR 0009](docs/adr/0009-coverage-floor.md)).
+- **80% coverage floor.** CI fails any PR that drops line coverage below 80% — backend ([ADR 0009](docs/adr/0009-coverage-floor.md)) and frontend ([ADR 0018](docs/adr/0018-frontend-coverage-floor.md)).
 
 ## License
 

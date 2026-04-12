@@ -225,20 +225,14 @@ export function App() {
           }
         }
         if (matchIdx < 0) return prev;
-        const next = prev.slice();
-        let target = cursor;
-        if (!(prev[target] === null && isWritable(target))) {
-          target = firstEmpty(prev, cursor);
-          while (target >= 0 && !isWritable(target)) {
-            target = firstEmpty(prev, target + 1);
-          }
-        }
+        // firstEmpty returns null slots; locked slots always hold a value, so the
+        // empty-and-locked state isn't reachable — no defensive skip loop needed.
+        const target =
+          prev[cursor] === null && isWritable(cursor) ? cursor : firstEmpty(prev, cursor);
         if (target < 0) return prev;
+        const next = prev.slice();
         next[target] = matchIdx;
-        let newCursor = firstEmpty(next, target + 1);
-        while (newCursor >= 0 && !isWritable(newCursor)) {
-          newCursor = firstEmpty(next, newCursor + 1);
-        }
+        const newCursor = firstEmpty(next, target + 1);
         setCursor(newCursor < 0 ? target : newCursor);
         return next;
       });

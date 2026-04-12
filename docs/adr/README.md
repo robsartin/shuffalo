@@ -41,6 +41,7 @@ What becomes easier, harder, or different as a result.
 - [0015 — Web UI architecture: FastAPI + SPA](0015-web-ui-architecture.md)
 - [0016 — Frontend stack: React via Vite](0016-frontend-stack.md)
 - [0017 — Game-state storage: in-memory per-process](0017-web-ui-state-storage.md)
+- [0018 — 80% frontend coverage floor](0018-frontend-coverage-floor.md)
 
 ## Rules
 
