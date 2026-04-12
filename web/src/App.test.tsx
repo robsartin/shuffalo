@@ -87,9 +87,8 @@ describe("App — completed rounds ladder", () => {
     fireEvent.keyDown(window, { key: "s" });
     fireEvent.click(screen.getByRole("button", { name: /submit/i }));
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(/completed rounds/i)).toHaveTextContent(/4.*ARTS/);
-    });
+    const ladder = await screen.findByLabelText(/completed rounds/i, {}, { timeout: 3000 });
+    expect(ladder).toHaveTextContent(/4.*ARTS/);
   });
 
   test("letters the user typed in a correct guess are shaded as user, not hinted", async () => {
@@ -103,12 +102,10 @@ describe("App — completed rounds ladder", () => {
     fireEvent.keyDown(window, { key: "s" });
     fireEvent.click(screen.getByRole("button", { name: /submit/i }));
 
-    await waitFor(() => {
-      const ladder = screen.getByLabelText(/completed rounds/i);
-      const userLetters = ladder.querySelectorAll(".chain-letter.user");
-      expect(userLetters).toHaveLength(4);
-      expect(ladder.querySelectorAll(".chain-letter.hinted")).toHaveLength(0);
-    });
+    // findBy waits until the ladder appears (covers CI timing jitter).
+    const ladder = await screen.findByLabelText(/completed rounds/i, {}, { timeout: 3000 });
+    expect(ladder.querySelectorAll(".chain-letter.user")).toHaveLength(4);
+    expect(ladder.querySelectorAll(".chain-letter.hinted")).toHaveLength(0);
   });
 });
 
