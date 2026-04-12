@@ -10,17 +10,24 @@ def build_chain(
         raise ValueError(f"seed must be 4 letters, got {seed!r} of length {len(seed)}")
     if seed not in index.get(signature(seed), []):
         raise ValueError(f"seed {seed!r} is not in the dictionary")
+    return _extend(chain=[seed], bag=seed, index=index, max_length=max_length)
 
-    chain = [seed]
-    bag = seed
-    while len(bag) < max_length:
-        for letter in _ALPHABET:
-            words = index.get(signature(bag + letter), [])
-            if words:
-                next_word = min(words)
-                chain.append(next_word)
-                bag = bag + letter
-                break
-        else:
-            return None
-    return chain
+
+def _extend(
+    *, chain: list[str], bag: str, index: dict[str, list[str]], max_length: int
+) -> list[str] | None:
+    if len(bag) == max_length:
+        return chain
+    for letter in _ALPHABET:
+        words = index.get(signature(bag + letter), [])
+        if not words:
+            continue
+        result = _extend(
+            chain=chain + [min(words)],
+            bag=bag + letter,
+            index=index,
+            max_length=max_length,
+        )
+        if result is not None:
+            return result
+    return None

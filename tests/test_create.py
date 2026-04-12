@@ -27,3 +27,18 @@ def test_build_chain_extends_seed_by_one_letter_when_a_word_exists():
 def test_build_chain_returns_none_when_no_extension_exists():
     idx = build_index(["arts"])
     assert build_chain(seed="arts", index=idx, max_length=5) is None
+
+
+def test_build_chain_backtracks_past_a_dead_end_branch():
+    # 'b' yields a 5-letter word with no 6-letter extension;
+    # 't' yields a 5-letter word that does extend to 6.
+    # Greedy-first-letter would stop at 'b' and return None.
+    idx = build_index(
+        [
+            "arts",    # seed
+            "barst",   # dead-end extension via 'b'
+            "start",   # productive extension via 't'
+            "starts",  # 6-letter extension of 'start' via 's'
+        ]
+    )
+    assert build_chain(seed="arts", index=idx, max_length=6) == ["arts", "start", "starts"]
