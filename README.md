@@ -97,7 +97,7 @@ bastardly
 
 In **guesser** mode, type the 4-letter bag the puzzle gave you; after each round, type the new letter the puzzle added. The tool prints its guess for rounds 4 through 9.
 
-In **creator** mode, type a 4-letter seed; the tool prints a full 4→9 chain.
+In **creator** mode, type a 4-letter seed; the tool prints a full 4→9 chain. Creator mode runs up to 1000 randomized walks per seed ([ADR 0014](docs/adr/0014-create-mode-randomized-retries.md)), so the same seed will produce **different chains on different runs** — run it twice for variety.
 
 The dictionary is the [ENABLE word list](https://github.com/dolph/dictionary/blob/master/enable1.txt) — ~172k curated English words used by several Scrabble dictionaries ([ADR 0013](docs/adr/0013-word-list-enable.md)).
 

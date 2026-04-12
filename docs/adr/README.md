@@ -28,7 +28,7 @@ What becomes easier, harder, or different as a result.
 - [0002 — Test stack: pytest + pytest-cov + hypothesis](0002-test-stack.md)
 - [0003 — Word-list source: vendored words_alpha.txt](0003-word-list-source.md) *(superseded by 0013 for the source choice)*
 - [0004 — Anagram signature index](0004-anagram-signature-index.md)
-- [0005 — Create mode: DFS with backtracking](0005-create-mode-dfs.md)
+- [0005 — Create mode: DFS with backtracking](0005-create-mode-dfs.md) *(superseded by 0014 for the algorithm)*
 - [0006 — Play mode: subset-signature solver](0006-play-mode-solver.md)
 - [0007 — Project layout](0007-project-layout.md)
 - [0008 — Branch protection on main](0008-branch-protection.md)
@@ -37,6 +37,7 @@ What becomes easier, harder, or different as a result.
 - [0011 — `ci` job is a required status check on `main`](0011-ci-required-status-check.md)
 - [0012 — `words_alpha.txt` lives inside the installable package](0012-package-data-location.md)
 - [0013 — Curated dictionary: switch to ENABLE](0013-word-list-enable.md)
+- [0014 — Create mode: randomized walk with retries](0014-create-mode-randomized-retries.md)
 
 ## Rules
 
