@@ -26,7 +26,7 @@ Each letter is used at most once per word. Letters may appear in any position.
 
 ```mermaid
 graph TD
-  WL[data/words_alpha.txt]
+  WL[src/shuffalo/data/words_alpha.txt]
   IX[Signature and length indices]
   CR[Create mode<br/>DFS chain builder]
   PL[Play mode<br/>subset-signature solver]
@@ -68,7 +68,7 @@ See [ADR 0007](docs/adr/0007-project-layout.md).
 
 - `src/shuffalo/` — engine package.
 - `tests/` — pytest suite.
-- `data/words_alpha.txt` — vendored dictionary ([ADR 0003](docs/adr/0003-word-list-source.md)).
+- `src/shuffalo/data/words_alpha.txt` — vendored dictionary ([ADR 0003](docs/adr/0003-word-list-source.md), location per [ADR 0012](docs/adr/0012-package-data-location.md)).
 - `docs/adr/` — architecture decision records.
 
 ## Development
