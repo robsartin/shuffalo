@@ -16,11 +16,11 @@ type GuessResult = {
 
 type Game = GameState & { done: boolean };
 
-async function createGame(seed: string): Promise<GameState> {
+async function createGame(): Promise<GameState> {
   const response = await fetch("/api/games", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ seed }),
+    body: JSON.stringify({}),
   });
   if (!response.ok) {
     throw new Error(`create game failed: ${response.status}`);
@@ -45,7 +45,6 @@ async function fetchHint(gameId: string, revealIndex: number): Promise<string | 
 }
 
 export function App() {
-  const [seed, setSeed] = useState("");
   const [game, setGame] = useState<Game | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [lastGuess, setLastGuess] = useState<
@@ -57,14 +56,14 @@ export function App() {
   const start = useCallback(async () => {
     setError(null);
     try {
-      const state = await createGame(seed.trim().toLowerCase());
+      const state = await createGame();
       setGame({ ...state, done: false });
       setSelected([]);
       setLastGuess(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, [seed]);
+  }, []);
 
   const toggleLetter = useCallback(
     (index: number) => {
@@ -117,16 +116,8 @@ export function App() {
     return (
       <main className="start">
         <h1>Shuffalo</h1>
-        <p>Enter a 4-letter seed to begin.</p>
-        <input
-          value={seed}
-          onChange={(e) => setSeed(e.target.value)}
-          maxLength={4}
-          placeholder="arts"
-        />
-        <button onClick={start} disabled={seed.trim().length !== 4}>
-          Start
-        </button>
+        <p>Click start — the server picks a 4-letter seed and builds a chain.</p>
+        <button onClick={start}>Start</button>
         {error && <p className="error">{error}</p>}
       </main>
     );

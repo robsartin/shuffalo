@@ -3,18 +3,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "./App";
 
 describe("App — start screen", () => {
-  test("start button is disabled until exactly 4 letters are entered", () => {
+  test("start screen shows a single Start button and no seed input", () => {
     render(<App />);
-    const input = screen.getByPlaceholderText("arts") as HTMLInputElement;
-    const button = screen.getByRole("button", { name: /start/i });
-
-    expect(button).toBeDisabled();
-
-    fireEvent.change(input, { target: { value: "ar" } });
-    expect(button).toBeDisabled();
-
-    fireEvent.change(input, { target: { value: "arts" } });
-    expect(button).toBeEnabled();
+    expect(screen.queryByPlaceholderText("arts")).toBeNull();
+    expect(screen.getByRole("button", { name: /start/i })).toBeEnabled();
   });
 });
 
@@ -43,7 +35,6 @@ describe("App — hint flow", () => {
 
   test("clicking Hint calls the API and reveals a letter", async () => {
     render(<App />);
-    fireEvent.change(screen.getByPlaceholderText("arts"), { target: { value: "arts" } });
     fireEvent.click(screen.getByRole("button", { name: /start/i }));
 
     await screen.findByText(/round 4/i);
