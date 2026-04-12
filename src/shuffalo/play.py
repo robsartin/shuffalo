@@ -13,3 +13,14 @@ def solve(*, bag: str, target_length: int, index: dict[str, list[str]]) -> list[
     for combo in combinations(bag, target_length):
         answers.update(index.get(signature("".join(combo)), []))
     return sorted(answers)
+
+
+def hint(
+    *,
+    bag: str,
+    target_length: int,
+    index: dict[str, list[str]],
+    reveal_index: int,
+) -> str:
+    answers = solve(bag=bag, target_length=target_length, index=index)
+    return answers[0][reveal_index]
