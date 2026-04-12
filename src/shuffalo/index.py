@@ -2,7 +2,7 @@ from shuffalo.signature import signature
 
 
 def build_index(words):
-    idx = {}
+    idx: dict[str, list[str]] = {}
     for word in words:
-        idx[signature(word)] = [word]
+        idx.setdefault(signature(word), []).append(word)
     return idx
