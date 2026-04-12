@@ -29,6 +29,11 @@ def test_build_chain_returns_just_the_seed_when_max_length_equals_seed_length():
     assert build_chain(seed="arts", index=idx, max_length=4) == ["arts"]
 
 
+def test_build_chain_accepts_attempts_and_rng_seed_parameters():
+    idx = build_index(["arts"])
+    assert build_chain(seed="arts", index=idx, max_length=4, attempts=10, rng_seed=42) == ["arts"]
+
+
 def test_build_chain_extends_seed_by_one_letter_when_a_word_exists():
     idx = build_index(["arts", "start"])
     assert build_chain(seed="arts", index=idx, max_length=5) == ["arts", "start"]
