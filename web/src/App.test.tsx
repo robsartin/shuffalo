@@ -146,6 +146,57 @@ describe("App — Shuffle and incorrect Submit clear the current guess", () => {
   });
 });
 
+describe("App — locked hints survive wrong Submit", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === "/api/games") {
+          return new Response(
+            JSON.stringify({ game_id: "g-1", bag: "arts", round: 4, max_length: 9 }),
+            { status: 201 },
+          );
+        }
+        if (url.endsWith("/hint")) {
+          return new Response(JSON.stringify({ letter: "a", position: 0 }), { status: 200 });
+        }
+        if (url.endsWith("/guess") && init) {
+          return new Response(
+            JSON.stringify({ correct: false, bag: "arts", round: 4, done: false }),
+            { status: 200 },
+          );
+        }
+        return new Response("{}", { status: 200 });
+      }),
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("a locked hint slot stays locked after a wrong Submit", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /hint/i }));
+    await screen.findByRole("button", { name: "hinted A at position 0" });
+
+    // Fill the other 3 letters and submit — the stub returns correct:false.
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.keyDown(window, { key: "t" });
+    fireEvent.keyDown(window, { key: "s" });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => {
+      // User letters cleared — positions 1/2/3 are now focusable empties.
+      expect(screen.getByRole("button", { name: "focus position 1" })).toBeInTheDocument();
+    });
+
+    // But the hinted A is still locked at position 0.
+    expect(screen.getByRole("button", { name: "hinted A at position 0" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "hinted A at position 0" })).toBeDisabled();
+  });
+});
+
 describe("App — keyboard + entry-area editing", () => {
   beforeEach(() => {
     vi.stubGlobal(

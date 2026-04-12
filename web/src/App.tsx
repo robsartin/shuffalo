@@ -104,11 +104,15 @@ export function App() {
         done: result.done,
       });
     } else {
-      // Wrong guess — keep the bag but reset the entry so user can retype.
-      setSlots((prev) => prev.map(() => null));
-      setCursor(0);
+      // Wrong guess — clear the user's letters but keep locked hints.
+      setSlots((prev) => prev.map((s, i) => (lockedSlots.has(i) ? s : null)));
+      let firstUnlocked = 0;
+      while (firstUnlocked < slots.length && lockedSlots.has(firstUnlocked)) {
+        firstUnlocked += 1;
+      }
+      setCursor(firstUnlocked < slots.length ? firstUnlocked : 0);
     }
-  }, [game, slots, wheel]);
+  }, [game, slots, wheel, lockedSlots]);
 
   const requestHint = useCallback(async () => {
     if (!game) return;
