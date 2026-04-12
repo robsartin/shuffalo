@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import Body, Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 from shuffalo.create import build_chain
 from shuffalo.dictionary import load_default_index
@@ -47,9 +47,9 @@ def _expire_stale_games() -> None:
 
 
 class CreateGameRequest(BaseModel):
-    seed: str | None = None
+    seed: str | None = Field(default=None)
     max_length: int = 9
-    rng_seed: int | None = None
+    rng_seed: int | None = Field(default=None)
 
 
 _SEED_ATTEMPTS = 50
@@ -117,8 +117,8 @@ def healthz() -> dict[str, str]:
 
 @app.post("/games", status_code=201, response_model=CreateGameResponse)
 def create_game(
-    req: CreateGameRequest,
     index: IndexDep,
+    req: CreateGameRequest = Body(default_factory=CreateGameRequest),
 ) -> CreateGameResponse:
     try:
         chain = _new_chain(
