@@ -33,6 +33,7 @@ What becomes easier, harder, or different as a result.
 - [0007 — Project layout](0007-project-layout.md)
 - [0008 — Branch protection on main](0008-branch-protection.md)
 - [0009 — 80% coverage floor](0009-coverage-floor.md)
+- [0010 — Lint/format tooling: Ruff](0010-lint-format-tooling.md)
 
 ## Rules
 
