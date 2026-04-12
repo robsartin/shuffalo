@@ -67,6 +67,7 @@ export function App() {
     { word: string; correct: boolean } | null
   >(null);
   const [lockedSlots, setLockedSlots] = useState<Set<number>>(new Set());
+  const [completed, setCompleted] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const usedWheelIndices = useMemo(
@@ -79,6 +80,7 @@ export function App() {
     try {
       const state = await createGame();
       setGame({ ...state, done: false });
+      setCompleted([]);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -94,6 +96,7 @@ export function App() {
     const result = await submitGuess(game.game_id, word);
     setLastGuess({ word, correct: result.correct });
     if (result.correct) {
+      setCompleted((prev) => [...prev, word]);
       setGame({
         ...game,
         round: result.round,
@@ -339,7 +342,21 @@ export function App() {
           {lastGuess.correct ? "✓" : "✗"} {lastGuess.word}
         </p>
       )}
-      {game.done && <p className="done">🎉 Done! You reached round {game.round - 1}.</p>}
+      {completed.length > 0 && (
+        <ol className="chain" aria-label="completed rounds">
+          {completed.map((word, i) => (
+            <li key={i}>
+              <span className="chain-round">{4 + i}</span>
+              <span className="chain-word">{word.toUpperCase()}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {game.done && (
+        <p className="done">
+          🎉 Full chain! Final word: <strong>{completed.at(-1)?.toUpperCase()}</strong>
+        </p>
+      )}
     </main>
   );
 }

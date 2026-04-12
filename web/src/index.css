@@ -173,6 +173,39 @@ input {
   font-size: 18px;
 }
 
+.chain {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.chain li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  font-size: 16px;
+  padding: 4px 12px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.chain-round {
+  color: #888;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chain-word {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .error {
   color: #b32121;
 }
