@@ -51,6 +51,15 @@ def test_run_guesser_plays_a_single_round(capsys, monkeypatch):
     assert "arts" in out
 
 
+def test_run_guesser_reprompts_on_multi_character_next_letter(capsys, monkeypatch):
+    idx = build_index(["arts", "aster"])
+    responses = iter(["arts", "ab", "e"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(responses))
+    run_guesser(index=idx, max_length=5)
+    out = capsys.readouterr().out
+    assert "aster" in out
+
+
 def test_main_routes_to_run_guesser_when_mode_is_guesser(monkeypatch):
     import sys
 
