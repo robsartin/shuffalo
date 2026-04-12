@@ -1,7 +1,12 @@
-import pytest
+from collections import Counter
 
-from shuffalo.index import build_index
+import pytest
+from hypothesis import assume, given
+from hypothesis import strategies as st
+
 from shuffalo.create import build_chain
+from shuffalo.index import build_index
+from shuffalo.signature import signature
 
 
 def test_build_chain_rejects_seed_that_is_not_four_letters():
@@ -42,3 +47,31 @@ def test_build_chain_backtracks_past_a_dead_end_branch():
         ]
     )
     assert build_chain(seed="arts", index=idx, max_length=6) == ["arts", "start", "starts"]
+
+
+@given(
+    words=st.sets(
+        st.text(alphabet="abcde", min_size=4, max_size=6),
+        min_size=1,
+        max_size=12,
+    ),
+)
+def test_build_chain_result_satisfies_game_invariants(words):
+    seeds = sorted(w for w in words if len(w) == 4)
+    assume(seeds)
+    seed = seeds[0]
+    idx = build_index(list(words))
+
+    chain = build_chain(seed=seed, index=idx, max_length=6)
+    if chain is None:
+        return
+
+    assert chain[0] == seed
+    assert len(chain) == 6 - len(seed) + 1
+
+    for i, word in enumerate(chain):
+        assert len(word) == len(seed) + i
+        assert word in idx.get(signature(word), [])
+        if i > 0:
+            diff = Counter(word) - Counter(chain[i - 1])
+            assert sum(diff.values()) == 1
