@@ -65,3 +65,7 @@ def test_shuffalo_console_script_entry_point_is_registered():
 
     scripts = md.entry_points(group="console_scripts")
     assert any(ep.name == "shuffalo" and ep.value == "shuffalo.cli:main" for ep in scripts)
+
+
+def test_shuffalo_is_runnable_as_a_module():
+    import shuffalo.__main__  # noqa: F401  # must import without side effects
