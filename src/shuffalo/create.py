@@ -8,6 +8,8 @@ def build_chain(
 ) -> list[str] | None:
     if len(seed) != 4:
         raise ValueError(f"seed must be 4 letters, got {seed!r} of length {len(seed)}")
+    if not seed.isalpha():
+        raise ValueError(f"seed must be alphabetic, got {seed!r}")
     if seed not in index.get(signature(seed), []):
         raise ValueError(f"seed {seed!r} is not in the dictionary")
     return _extend(chain=[seed], bag=seed, index=index, max_length=max_length)

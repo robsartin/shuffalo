@@ -19,6 +19,11 @@ def test_build_chain_rejects_seed_not_in_dictionary():
         build_chain(seed="xxxx", index={})
 
 
+def test_build_chain_rejects_non_alphabetic_seed_with_clear_message():
+    with pytest.raises(ValueError, match="alphabetic"):
+        build_chain(seed="ca1y", index={})
+
+
 def test_build_chain_returns_just_the_seed_when_max_length_equals_seed_length():
     idx = build_index(["arts"])
     assert build_chain(seed="arts", index=idx, max_length=4) == ["arts"]
