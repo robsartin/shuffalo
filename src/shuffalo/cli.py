@@ -36,3 +36,6 @@ def main() -> None:
     mode = choose_mode()
     if mode == "guesser":
         run_guesser(index=index)
+    else:
+        seed = input("4-letter seed: ").strip().lower()
+        run_creator(seed=seed, index=index)

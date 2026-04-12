@@ -48,3 +48,13 @@ def test_main_routes_to_run_guesser_when_mode_is_guesser(monkeypatch):
     monkeypatch.setattr(cli_module, "run_guesser", lambda **kw: calls.append("guesser"))
     main()
     assert calls == ["guesser"]
+
+
+def test_main_routes_to_run_creator_when_mode_is_creator(monkeypatch):
+    seeds = []
+    responses = iter(["2", "arts"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(responses))
+    monkeypatch.setattr(cli_module, "load_default_index", lambda: {})
+    monkeypatch.setattr(cli_module, "run_creator", lambda **kw: seeds.append(kw.get("seed")))
+    main()
+    assert seeds == ["arts"]
