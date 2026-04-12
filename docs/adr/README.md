@@ -26,7 +26,7 @@ What becomes easier, harder, or different as a result.
 
 - [0001 — Language: Python 3.12](0001-language-python-3-12.md)
 - [0002 — Test stack: pytest + pytest-cov + hypothesis](0002-test-stack.md)
-- [0003 — Word-list source: vendored words_alpha.txt](0003-word-list-source.md)
+- [0003 — Word-list source: vendored words_alpha.txt](0003-word-list-source.md) *(superseded by 0013 for the source choice)*
 - [0004 — Anagram signature index](0004-anagram-signature-index.md)
 - [0005 — Create mode: DFS with backtracking](0005-create-mode-dfs.md)
 - [0006 — Play mode: subset-signature solver](0006-play-mode-solver.md)
@@ -36,6 +36,7 @@ What becomes easier, harder, or different as a result.
 - [0010 — Lint/format tooling: Ruff](0010-lint-format-tooling.md)
 - [0011 — `ci` job is a required status check on `main`](0011-ci-required-status-check.md)
 - [0012 — `words_alpha.txt` lives inside the installable package](0012-package-data-location.md)
+- [0013 — Curated dictionary: switch to ENABLE](0013-word-list-enable.md)
 
 ## Rules
 
