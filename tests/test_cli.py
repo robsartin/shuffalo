@@ -52,7 +52,10 @@ def test_run_guesser_plays_a_single_round(capsys, monkeypatch):
 
 
 def test_main_routes_to_run_guesser_when_mode_is_guesser(monkeypatch):
+    import sys
+
     calls = []
+    monkeypatch.setattr(sys, "argv", ["shuffalo"])
     monkeypatch.setattr("builtins.input", lambda *_: "1")
     monkeypatch.setattr(cli_module, "load_default_index", lambda: {})
     monkeypatch.setattr(cli_module, "run_guesser", lambda **kw: calls.append("guesser"))
@@ -61,8 +64,11 @@ def test_main_routes_to_run_guesser_when_mode_is_guesser(monkeypatch):
 
 
 def test_main_routes_to_run_creator_when_mode_is_creator(monkeypatch):
+    import sys
+
     seeds = []
     responses = iter(["2", "arts"])
+    monkeypatch.setattr(sys, "argv", ["shuffalo"])
     monkeypatch.setattr("builtins.input", lambda *_: next(responses))
     monkeypatch.setattr(cli_module, "load_default_index", lambda: {})
     monkeypatch.setattr(cli_module, "run_creator", lambda **kw: seeds.append(kw.get("seed")))
