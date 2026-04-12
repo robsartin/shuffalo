@@ -1,4 +1,5 @@
-from shuffalo.cli import choose_mode, run_creator, run_guesser
+from shuffalo import cli as cli_module
+from shuffalo.cli import choose_mode, main, run_creator, run_guesser
 from shuffalo.index import build_index
 
 
@@ -38,3 +39,12 @@ def test_run_guesser_plays_a_single_round(capsys, monkeypatch):
     run_guesser(index=idx, max_length=4)
     out = capsys.readouterr().out
     assert "arts" in out
+
+
+def test_main_routes_to_run_guesser_when_mode_is_guesser(monkeypatch):
+    calls = []
+    monkeypatch.setattr("builtins.input", lambda *_: "1")
+    monkeypatch.setattr(cli_module, "load_default_index", lambda: {})
+    monkeypatch.setattr(cli_module, "run_guesser", lambda **kw: calls.append("guesser"))
+    main()
+    assert calls == ["guesser"]

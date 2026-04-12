@@ -1,4 +1,5 @@
 from shuffalo.create import build_chain
+from shuffalo.dictionary import load_default_index
 from shuffalo.play import solve
 
 
@@ -28,3 +29,10 @@ def run_guesser(*, index: dict[str, list[str]], max_length: int = 9) -> None:
         print(f"round {target}: {guess}")
         if target < max_length:
             bag += input("next letter added: ").strip().lower()
+
+
+def main() -> None:
+    index = load_default_index()
+    mode = choose_mode()
+    if mode == "guesser":
+        run_guesser(index=index)
