@@ -91,6 +91,25 @@ describe("App — completed rounds ladder", () => {
       expect(screen.getByLabelText(/completed rounds/i)).toHaveTextContent(/4.*ARTS/);
     });
   });
+
+  test("letters the user typed in a correct guess are shaded as user, not hinted", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.keyDown(window, { key: "t" });
+    fireEvent.keyDown(window, { key: "s" });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => {
+      const ladder = screen.getByLabelText(/completed rounds/i);
+      const userLetters = ladder.querySelectorAll(".chain-letter.user");
+      expect(userLetters).toHaveLength(4);
+      expect(ladder.querySelectorAll(".chain-letter.hinted")).toHaveLength(0);
+    });
+  });
 });
 
 describe("App — Shuffle and incorrect Submit clear the current guess", () => {

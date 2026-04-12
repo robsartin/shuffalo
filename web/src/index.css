@@ -202,8 +202,31 @@ input {
 
 .chain-word {
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: inline-flex;
+  gap: 2px;
+}
+
+.chain-letter {
+  display: inline-block;
+  min-width: 1.1em;
+  text-align: center;
+  padding: 1px 3px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+.chain-letter.user {
+  background: #fff5a8;
+  border-color: #d9b900;
+  color: #555000;
+}
+
+.chain-letter.hinted {
+  background: #ffffff;
+  border-color: #ccc;
+  color: #666;
 }
 
 .error {

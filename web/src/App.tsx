@@ -67,7 +67,9 @@ export function App() {
     { word: string; correct: boolean } | null
   >(null);
   const [lockedSlots, setLockedSlots] = useState<Set<number>>(new Set());
-  const [completed, setCompleted] = useState<string[]>([]);
+  const [completed, setCompleted] = useState<
+    { word: string; hinted: Set<number> }[]
+  >([]);
   const [error, setError] = useState<string | null>(null);
 
   const usedWheelIndices = useMemo(
@@ -96,7 +98,8 @@ export function App() {
     const result = await submitGuess(game.game_id, word);
     setLastGuess({ word, correct: result.correct });
     if (result.correct) {
-      setCompleted((prev) => [...prev, word]);
+      const hintedSnapshot = new Set(lockedSlots);
+      setCompleted((prev) => [...prev, { word, hinted: hintedSnapshot }]);
       setGame({
         ...game,
         round: result.round,
@@ -113,6 +116,9 @@ export function App() {
       setCursor(firstUnlocked < slots.length ? firstUnlocked : 0);
     }
   }, [game, slots, wheel, lockedSlots]);
+
+  // (keep submit's dep list stable; lockedSlots is already included above)
+
 
   const requestHint = useCallback(async () => {
     if (!game) return;
@@ -348,17 +354,26 @@ export function App() {
       )}
       {completed.length > 0 && (
         <ol className="chain" aria-label="completed rounds">
-          {completed.map((word, i) => (
+          {completed.map((round, i) => (
             <li key={i}>
               <span className="chain-round">{4 + i}</span>
-              <span className="chain-word">{word.toUpperCase()}</span>
+              <span className="chain-word">
+                {round.word.split("").map((letter, pos) => (
+                  <span
+                    key={pos}
+                    className={round.hinted.has(pos) ? "chain-letter hinted" : "chain-letter user"}
+                  >
+                    {letter.toUpperCase()}
+                  </span>
+                ))}
+              </span>
             </li>
           ))}
         </ol>
       )}
       {game.done && (
         <p className="done">
-          🎉 Full chain! Final word: <strong>{completed.at(-1)?.toUpperCase()}</strong>
+          🎉 Full chain! Final word: <strong>{completed.at(-1)?.word.toUpperCase()}</strong>
         </p>
       )}
     </main>
