@@ -38,6 +38,9 @@ What becomes easier, harder, or different as a result.
 - [0012 — `words_alpha.txt` lives inside the installable package](0012-package-data-location.md)
 - [0013 — Curated dictionary: switch to ENABLE](0013-word-list-enable.md)
 - [0014 — Create mode: randomized walk with retries](0014-create-mode-randomized-retries.md)
+- [0015 — Web UI architecture: FastAPI + SPA](0015-web-ui-architecture.md)
+- [0016 — Frontend stack: React via Vite](0016-frontend-stack.md)
+- [0017 — Game-state storage: in-memory per-process](0017-web-ui-state-storage.md)
 
 ## Rules
 
