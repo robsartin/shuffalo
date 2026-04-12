@@ -9,5 +9,5 @@ def load_index(path: Path) -> dict[str, list[str]]:
 
 
 def load_default_index() -> dict[str, list[str]]:
-    resource = files("shuffalo") / "data" / "words_alpha.txt"
+    resource = files("shuffalo") / "data" / "enable1.txt"
     return build_index(resource.read_text(encoding="utf-8").split())
