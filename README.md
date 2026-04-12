@@ -101,6 +101,27 @@ In **creator** mode, type a 4-letter seed; the tool prints a full 4→9 chain. C
 
 The dictionary is the [ENABLE word list](https://github.com/dolph/dictionary/blob/master/enable1.txt) — ~172k curated English words used by several Scrabble dictionaries ([ADR 0013](docs/adr/0013-word-list-enable.md)).
 
+## Play in the browser
+
+Two processes — a FastAPI backend and a Vite dev server. Requires Python 3.12 and Node.js.
+
+```bash
+# Terminal 1: backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+uvicorn shuffalo.api:app --reload --port 8000
+
+# Terminal 2: frontend
+cd web
+npm install
+npm run dev              # opens http://localhost:5173
+```
+
+The Vite dev server proxies `/api/*` to the backend on port 8000 (see `web/vite.config.ts`).
+
+Architecture is a FastAPI JSON API + React SPA ([ADR 0015](docs/adr/0015-web-ui-architecture.md), [ADR 0016](docs/adr/0016-frontend-stack.md)). Game state is in-memory per-process ([ADR 0017](docs/adr/0017-web-ui-state-storage.md)).
+
 ## Development
 
 Requires Python 3.12.
