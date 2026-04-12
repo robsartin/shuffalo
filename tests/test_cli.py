@@ -58,3 +58,10 @@ def test_main_routes_to_run_creator_when_mode_is_creator(monkeypatch):
     monkeypatch.setattr(cli_module, "run_creator", lambda **kw: seeds.append(kw.get("seed")))
     main()
     assert seeds == ["arts"]
+
+
+def test_shuffalo_console_script_entry_point_is_registered():
+    import importlib.metadata as md
+
+    scripts = md.entry_points(group="console_scripts")
+    assert any(ep.name == "shuffalo" and ep.value == "shuffalo.cli:main" for ep in scripts)
