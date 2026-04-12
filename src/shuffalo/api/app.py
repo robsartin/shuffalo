@@ -118,7 +118,7 @@ def healthz() -> dict[str, str]:
 @app.post("/games", status_code=201, response_model=CreateGameResponse)
 def create_game(
     index: IndexDep,
-    req: CreateGameRequest = Body(default_factory=CreateGameRequest),
+    req: Annotated[CreateGameRequest, Body(default_factory=CreateGameRequest)],
 ) -> CreateGameResponse:
     try:
         chain = _new_chain(
