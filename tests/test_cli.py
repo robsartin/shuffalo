@@ -1,4 +1,5 @@
-from shuffalo.cli import choose_mode
+from shuffalo.cli import choose_mode, run_creator
+from shuffalo.index import build_index
 
 
 def test_choose_mode_returns_guesser_when_user_types_1(monkeypatch):
@@ -15,3 +16,10 @@ def test_choose_mode_reprompts_on_invalid_input(monkeypatch):
     responses = iter(["x", "", "1"])
     monkeypatch.setattr("builtins.input", lambda *_: next(responses))
     assert choose_mode() == "guesser"
+
+
+def test_run_creator_prints_each_word_of_the_chain_on_its_own_line(capsys):
+    idx = build_index(["arts", "start", "starts"])
+    run_creator(seed="arts", index=idx, max_length=6)
+    out = capsys.readouterr().out
+    assert out.splitlines() == ["arts", "start", "starts"]
