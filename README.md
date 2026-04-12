@@ -71,6 +71,36 @@ See [ADR 0007](docs/adr/0007-project-layout.md).
 - `src/shuffalo/data/words_alpha.txt` — vendored dictionary ([ADR 0003](docs/adr/0003-word-list-source.md), location per [ADR 0012](docs/adr/0012-package-data-location.md)).
 - `docs/adr/` — architecture decision records.
 
+## Run it
+
+After `pip install -e .` (see Development below), play one game:
+
+```bash
+shuffalo        # or: python -m shuffalo
+```
+
+You'll be asked to pick a mode:
+
+```
+Mode?
+  [1] guesser — I'll suggest a word each round
+  [2] creator — I'll build a whole chain from a seed
+> 2
+4-letter seed: arts
+arts
+abstr
+bracts
+bactris
+tribasic
+biasteric
+```
+
+In **guesser** mode, type the 4-letter bag the puzzle gave you; after each round, type the new letter the puzzle added. The tool prints its guess for rounds 4 through 9.
+
+In **creator** mode, type a 4-letter seed; the tool prints a full 4→9 chain.
+
+> **Note:** the vendored dictionary ([ADR 0003](docs/adr/0003-word-list-source.md)) is permissive and includes archaic entries. Chains may contain obscure words — see [#6](https://github.com/robsartin/shuffalo/issues/6) for the curated-dictionary follow-up.
+
 ## Development
 
 Requires Python 3.12.
