@@ -1,5 +1,6 @@
 import pytest
 
+from shuffalo.index import build_index
 from shuffalo.create import build_chain
 
 
@@ -11,3 +12,8 @@ def test_build_chain_rejects_seed_that_is_not_four_letters():
 def test_build_chain_rejects_seed_not_in_dictionary():
     with pytest.raises(ValueError):
         build_chain(seed="xxxx", index={})
+
+
+def test_build_chain_returns_just_the_seed_when_max_length_equals_seed_length():
+    idx = build_index(["arts"])
+    assert build_chain(seed="arts", index=idx, max_length=4) == ["arts"]
