@@ -80,7 +80,9 @@ def test_get_hint_returns_a_letter_from_a_valid_answer(tiny_index):
 
 
 def test_games_older_than_the_ttl_are_evicted(tiny_index):
-    import shuffalo.api.app as app_module
+    import sys
+
+    app_module = sys.modules["shuffalo.api.app"]
 
     client = TestClient(app)
     stale_id = client.post(
