@@ -37,6 +37,13 @@ async function submitGuess(gameId: string, word: string): Promise<GuessResult> {
   return response.json();
 }
 
+async function fetchHint(gameId: string, revealIndex: number): Promise<string | null> {
+  const response = await fetch(`/api/games/${gameId}/hint?reveal_index=${revealIndex}`);
+  if (!response.ok) return null;
+  const data: { letter: string } = await response.json();
+  return data.letter;
+}
+
 export function App() {
   const [seed, setSeed] = useState("");
   const [game, setGame] = useState<Game | null>(null);
@@ -44,6 +51,7 @@ export function App() {
   const [lastGuess, setLastGuess] = useState<
     { word: string; correct: boolean } | null
   >(null);
+  const [hint, setHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const start = useCallback(async () => {
@@ -91,9 +99,18 @@ export function App() {
     }
   }, [game, selected]);
 
+  const requestHint = useCallback(async () => {
+    if (!game) return;
+    const letter = await fetchHint(game.game_id, 0);
+    if (letter) setHint(letter);
+  }, [game]);
+
   useEffect(() => {
-    // Clear guess feedback on new bag.
-    if (game) setLastGuess(null);
+    // Clear guess + hint feedback on new bag.
+    if (game) {
+      setLastGuess(null);
+      setHint(null);
+    }
   }, [game?.bag]);
 
   if (!game) {
@@ -149,6 +166,9 @@ export function App() {
         <button onClick={() => setSelected([])} disabled={selected.length === 0}>
           Clear
         </button>
+        <button onClick={requestHint} disabled={game.done}>
+          Hint
+        </button>
         <button
           onClick={submit}
           disabled={selected.length !== game.round || game.done}
@@ -156,6 +176,7 @@ export function App() {
           Submit
         </button>
       </div>
+      {hint && <p className="hint">Hint: {hint.toUpperCase()}</p>}
       {lastGuess && (
         <p className={lastGuess.correct ? "correct" : "wrong"}>
           {lastGuess.correct ? "✓" : "✗"} {lastGuess.word}
