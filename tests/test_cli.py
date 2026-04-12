@@ -1,4 +1,4 @@
-from shuffalo.cli import choose_mode, run_creator
+from shuffalo.cli import choose_mode, run_creator, run_guesser
 from shuffalo.index import build_index
 
 
@@ -30,3 +30,11 @@ def test_run_creator_reports_when_no_chain_exists(capsys):
     run_creator(seed="arts", index=idx, max_length=5)
     out = capsys.readouterr().out
     assert "no chain" in out.lower()
+
+
+def test_run_guesser_plays_a_single_round(capsys, monkeypatch):
+    idx = build_index(["arts"])
+    monkeypatch.setattr("builtins.input", lambda *_: "arts")
+    run_guesser(index=idx, max_length=4)
+    out = capsys.readouterr().out
+    assert "arts" in out
