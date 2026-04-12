@@ -12,6 +12,7 @@ coverage.xml
 .tox/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
 
 # Virtualenv
 .venv/

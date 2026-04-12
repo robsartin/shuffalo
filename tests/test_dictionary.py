@@ -1,0 +1,13 @@
+from pathlib import Path
+
+from shuffalo.dictionary import load_index
+
+
+def test_load_index_from_file(tmp_path: Path):
+    word_file = tmp_path / "words.txt"
+    word_file.write_text("cat\ndog\ntac\n")
+
+    idx = load_index(word_file)
+
+    assert sorted(idx["act"]) == ["cat", "tac"]
+    assert idx["dgo"] == ["dog"]
