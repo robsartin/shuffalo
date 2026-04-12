@@ -1,11 +1,11 @@
 from collections import Counter
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from shuffalo.index import build_index
 from shuffalo.play import solve
-
 
 _LETTERS = "abcdefghijklmnopqrstuvwxyz"
 
