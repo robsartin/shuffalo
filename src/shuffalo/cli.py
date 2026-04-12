@@ -31,7 +31,7 @@ def run_guesser(*, index: dict[str, list[str]], max_length: int = 9) -> None:
     for target in range(4, max_length + 1):
         answers = solve(bag=bag, target_length=target, index=index)
         guess = answers[0] if answers else "(no valid word)"
-        print(f"round {target}: {guess}")
+        print(f"round {target} (bag: {bag}): {guess}")
         if target < max_length:
             bag += _prompt_for_next_letter()
 
