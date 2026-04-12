@@ -63,14 +63,39 @@ h1 {
 }
 
 .guess {
-  font-size: 28px;
-  min-height: 1.4em;
-  letter-spacing: 0.15em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  margin: 16px 0;
 }
 
-.caret {
+.slot {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  width: 34px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+}
+
+.slot.filled {
+  background: #fff;
+  border: 2px solid #222;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.slot.filled:hover {
+  background: #fee;
+  border-color: #b32121;
+}
+
+.slot.empty {
   color: #aaa;
+  border-bottom: 2px solid #aaa;
+  height: 40px;
 }
 
 .actions {

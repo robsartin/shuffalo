@@ -114,6 +114,39 @@ export function App() {
     if (letter) setHint(letter);
   }, [game]);
 
+  const removeAt = useCallback((pos: number) => {
+    setSelected((prev) => prev.filter((_, i) => i !== pos));
+  }, []);
+
+  useEffect(() => {
+    if (!game || game.done) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Backspace") {
+        setSelected((prev) => prev.slice(0, -1));
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "Enter") {
+        submit();
+        e.preventDefault();
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (key.length !== 1 || !/[a-z]/.test(key)) return;
+      setSelected((prev) => {
+        for (let i = 0; i < wheel.length; i++) {
+          if (wheel[i].toLowerCase() === key && !prev.includes(String(i))) {
+            return [...prev, String(i)];
+          }
+        }
+        return prev;
+      });
+      e.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [game, wheel, submit]);
+
   const reshuffle = useCallback(() => {
     if (game) setWheel(shuffleLetters(game.bag));
   }, [game]);
@@ -139,17 +172,33 @@ export function App() {
     );
   }
 
-  const guessSoFar = selected.map((i) => wheel[parseInt(i, 10)].toUpperCase()).join("");
+  const emptySlots = Math.max(0, game.round - selected.length);
   return (
     <main className="game">
       <h1>Shuffalo</h1>
       <p className="round">
         Round {game.round} — guess a {game.round}-letter word
       </p>
-      <p className="guess" aria-label="your guess">
-        <strong>{guessSoFar}</strong>
-        <span className="caret">{"_".repeat(Math.max(0, game.round - selected.length))}</span>
-      </p>
+      <div className="guess" aria-label="your guess">
+        {selected.map((idx, pos) => {
+          const letter = wheel[parseInt(idx, 10)].toUpperCase();
+          return (
+            <button
+              key={pos}
+              className="slot filled"
+              onClick={() => removeAt(pos)}
+              aria-label={`remove ${letter} at position ${pos}`}
+            >
+              {letter}
+            </button>
+          );
+        })}
+        {Array.from({ length: emptySlots }).map((_, i) => (
+          <span key={`e-${i}`} className="slot empty">
+            _
+          </span>
+        ))}
+      </div>
       <ul className="wheel">
         {wheel.map((letter, i) => {
           const on = selected.includes(String(i));

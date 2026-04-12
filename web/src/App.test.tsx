@@ -46,3 +46,60 @@ describe("App — hint flow", () => {
     });
   });
 });
+
+describe("App — keyboard + entry-area editing", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/games") {
+          return new Response(
+            JSON.stringify({ game_id: "g-1", bag: "arts", round: 4, max_length: 9 }),
+            { status: 201 },
+          );
+        }
+        return new Response("{}", { status: 200 });
+      }),
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("typing a letter available on the wheel adds it to the guess", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.keyDown(window, { key: "a" });
+
+    expect(screen.getByLabelText(/your guess/i)).toHaveTextContent(/^A/);
+  });
+
+  test("pressing Backspace removes the last selected letter", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "r" });
+    expect(screen.getByLabelText(/your guess/i)).toHaveTextContent("AR");
+
+    fireEvent.keyDown(window, { key: "Backspace" });
+    expect(screen.getByLabelText(/your guess/i)).toHaveTextContent(/^A[^R]/);
+  });
+
+  test("clicking a letter in the guess area removes it from that position", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.keyDown(window, { key: "t" });
+
+    // Click the "R" (middle letter) to remove it. Letters in the guess are buttons.
+    const rButton = screen.getByRole("button", { name: "remove R at position 1" });
+    fireEvent.click(rButton);
+
+    expect(screen.getByLabelText(/your guess/i)).toHaveTextContent(/^AT/);
+  });
+});
