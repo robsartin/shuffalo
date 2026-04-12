@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from shuffalo.dictionary import load_index
+from shuffalo.dictionary import load_default_index, load_index
 
 
 def test_load_index_from_file(tmp_path: Path):
@@ -11,3 +11,8 @@ def test_load_index_from_file(tmp_path: Path):
 
     assert sorted(idx["act"]) == ["cat", "tac"]
     assert idx["dgo"] == ["dog"]
+
+
+def test_load_default_index_returns_the_packaged_dictionary():
+    idx = load_default_index()
+    assert "silent" in idx["eilnst"]
