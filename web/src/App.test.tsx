@@ -302,6 +302,72 @@ describe("App — keyboard + entry-area editing", () => {
     expect(screen.getByLabelText(/your guess/i)).toHaveTextContent(/^A[^R]/);
   });
 
+  test("ArrowLeft moves the cursor back to an earlier empty slot", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    // ArrowRight twice moves cursor 0 -> 2; ArrowLeft once moves it back to 1.
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+
+    // The button for position 1 should have the cursor class.
+    const pos1 = screen.getByRole("button", { name: "focus position 1" });
+    expect(pos1).toHaveClass("cursor");
+  });
+
+  test("ArrowRight moves the cursor forward", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    // Cursor starts at position 0; ArrowRight twice puts it at position 2.
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    // Typing now fills position 2 first (from cursor), not position 0.
+    fireEvent.keyDown(window, { key: "t" });
+
+    expect(screen.getByRole("button", { name: "focus position 0" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "focus position 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "remove T at position 2" })).toBeInTheDocument();
+  });
+
+  test("typing skips locked hint slots", async () => {
+    vi.unstubAllGlobals();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/games") {
+          return new Response(
+            JSON.stringify({ game_id: "g-1", bag: "arts", round: 4, max_length: 9 }),
+            { status: 201 },
+          );
+        }
+        if (url.endsWith("/hint")) {
+          return new Response(JSON.stringify({ letter: "r", position: 1 }), { status: 200 });
+        }
+        return new Response("{}", { status: 200 });
+      }),
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /hint/i }));
+    await screen.findByRole("button", { name: "hinted R at position 1" });
+
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "t" });
+    fireEvent.keyDown(window, { key: "s" });
+
+    expect(screen.getByRole("button", { name: "remove A at position 0" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "hinted R at position 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "remove T at position 2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "remove S at position 3" })).toBeInTheDocument();
+  });
+
   test("clicking a filled slot clears only that position (gap-preserving)", async () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /start/i }));
