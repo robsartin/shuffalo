@@ -45,9 +45,9 @@ def test_build_chain_backtracks_past_a_dead_end_branch():
     # Greedy-first-letter would stop at 'b' and return None.
     idx = build_index(
         [
-            "arts",    # seed
-            "barst",   # dead-end extension via 'b'
-            "start",   # productive extension via 't'
+            "arts",  # seed
+            "barst",  # dead-end extension via 'b'
+            "start",  # productive extension via 't'
             "starts",  # 6-letter extension of 'start' via 's'
         ]
     )
