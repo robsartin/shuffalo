@@ -21,4 +21,6 @@ def build_chain(
                 chain.append(next_word)
                 bag = bag + letter
                 break
+        else:
+            return None
     return chain
