@@ -4,6 +4,9 @@ from shuffalo.play import solve
 
 
 def choose_mode() -> str:
+    print("Mode?")
+    print("  [1] guesser — I'll suggest a word each round")
+    print("  [2] creator — I'll build a whole chain from a seed")
     while True:
         choice = input("> ").strip()
         if choice == "1":
