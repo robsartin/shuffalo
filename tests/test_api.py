@@ -45,3 +45,24 @@ def test_post_guess_correct_word_advances_the_round(tiny_index):
     assert data["round"] == 5
     assert data["bag"] == "start"
     assert data["done"] is False
+
+
+def test_post_guess_wrong_word_keeps_the_round(tiny_index):
+    client = TestClient(app)
+    game_id = client.post(
+        "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
+    ).json()["game_id"]
+
+    response = client.post(f"/games/{game_id}/guess", json={"word": "nope"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["correct"] is False
+    assert data["round"] == 4
+    assert data["bag"] == "arts"
+    assert data["done"] is False
+
+
+def test_post_guess_returns_404_when_game_does_not_exist(tiny_index):
+    client = TestClient(app)
+    response = client.post("/games/does-not-exist/guess", json={"word": "arts"})
+    assert response.status_code == 404
