@@ -277,6 +277,37 @@ export function App() {
     );
   }
 
+  if (game.done) {
+    return (
+      <main className="game done">
+        <h1>Shuffalo</h1>
+        <p className="done">
+          🎉 Full chain! Final word: <strong>{completed.at(-1)?.word.toUpperCase()}</strong>
+        </p>
+        <ol className="chain" aria-label="completed rounds">
+          {completed.map((round, i) => (
+            <li key={i}>
+              <span className="chain-round">{4 + i}</span>
+              <span className="chain-word">
+                {round.word.split("").map((letter, pos) => (
+                  <span
+                    key={pos}
+                    className={round.hinted.has(pos) ? "chain-letter hinted" : "chain-letter user"}
+                  >
+                    {letter.toUpperCase()}
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="actions">
+          <button onClick={start}>New game</button>
+        </div>
+      </main>
+    );
+  }
+
   const filledCount = slots.filter((s) => s !== null).length;
   const canSubmit = filledCount === game.round && !game.done;
 
@@ -370,11 +401,6 @@ export function App() {
             </li>
           ))}
         </ol>
-      )}
-      {game.done && (
-        <p className="done">
-          🎉 Full chain! Final word: <strong>{completed.at(-1)?.word.toUpperCase()}</strong>
-        </p>
       )}
     </main>
   );

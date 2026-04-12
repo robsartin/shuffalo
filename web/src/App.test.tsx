@@ -165,6 +165,52 @@ describe("App — Shuffle and incorrect Submit clear the current guess", () => {
   });
 });
 
+describe("App — game ends after the 9-letter round", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === "/api/games") {
+          return new Response(
+            JSON.stringify({ game_id: "g-1", bag: "arts", round: 4, max_length: 4 }),
+            { status: 201 },
+          );
+        }
+        if (url.endsWith("/guess") && init) {
+          return new Response(
+            JSON.stringify({ correct: true, bag: null, round: 5, done: true }),
+            { status: 200 },
+          );
+        }
+        return new Response("{}", { status: 200 });
+      }),
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("when the final round is guessed, the game view stops rendering", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /start/i }));
+    await screen.findByText(/round 4/i);
+
+    fireEvent.keyDown(window, { key: "a" });
+    fireEvent.keyDown(window, { key: "r" });
+    fireEvent.keyDown(window, { key: "t" });
+    fireEvent.keyDown(window, { key: "s" });
+    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/full chain/i)).toBeInTheDocument();
+    });
+    // No more interactive slots, wheel, hint, or submit — game view is gone.
+    expect(screen.queryByRole("button", { name: /hint/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /submit/i })).toBeNull();
+    expect(screen.queryByLabelText(/available letters/i)).toBeNull();
+    // But a New game button is offered.
+    expect(screen.getByRole("button", { name: /new game/i })).toBeInTheDocument();
+  });
+});
+
 describe("App — locked hints survive wrong Submit", () => {
   beforeEach(() => {
     vi.stubGlobal(
