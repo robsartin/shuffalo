@@ -34,9 +34,9 @@ def test_post_games_creates_a_game_with_the_given_seed(tiny_index):
 
 def test_post_guess_correct_word_advances_the_round(tiny_index):
     client = TestClient(app)
-    game_id = client.post(
-        "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
-    ).json()["game_id"]
+    game_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
+        "game_id"
+    ]
 
     response = client.post(f"/games/{game_id}/guess", json={"word": "arts"})
     assert response.status_code == 200
@@ -49,9 +49,9 @@ def test_post_guess_correct_word_advances_the_round(tiny_index):
 
 def test_post_guess_wrong_word_keeps_the_round(tiny_index):
     client = TestClient(app)
-    game_id = client.post(
-        "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
-    ).json()["game_id"]
+    game_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
+        "game_id"
+    ]
 
     response = client.post(f"/games/{game_id}/guess", json={"word": "nope"})
     assert response.status_code == 200
@@ -70,9 +70,9 @@ def test_post_guess_returns_404_when_game_does_not_exist(tiny_index):
 
 def test_get_hint_returns_a_letter_from_a_valid_answer(tiny_index):
     client = TestClient(app)
-    game_id = client.post(
-        "/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}
-    ).json()["game_id"]
+    game_id = client.post("/games", json={"seed": "arts", "max_length": 6, "rng_seed": 0}).json()[
+        "game_id"
+    ]
 
     response = client.get(f"/games/{game_id}/hint?reveal_index=0")
     assert response.status_code == 200

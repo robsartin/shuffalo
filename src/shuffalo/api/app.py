@@ -1,6 +1,7 @@
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
@@ -13,6 +14,9 @@ from shuffalo.play import NoAnswerAvailableError, hint, solve
 @lru_cache(maxsize=1)
 def get_index() -> dict[str, list[str]]:
     return load_default_index()
+
+
+IndexDep = Annotated[dict[str, list[str]], Depends(get_index)]
 
 
 @dataclass
@@ -70,7 +74,7 @@ def healthz() -> dict[str, str]:
 @app.post("/games", status_code=201, response_model=CreateGameResponse)
 def create_game(
     req: CreateGameRequest,
-    index: dict[str, list[str]] = Depends(get_index),
+    index: IndexDep,
 ) -> CreateGameResponse:
     chain = build_chain(
         seed=req.seed,
@@ -95,7 +99,7 @@ def create_game(
 def guess(
     game_id: str,
     req: GuessRequest,
-    index: dict[str, list[str]] = Depends(get_index),
+    index: IndexDep,
 ) -> GuessResponse:
     state = _games.get(game_id)
     if state is None:
@@ -112,8 +116,8 @@ def guess(
 @app.get("/games/{game_id}/hint", response_model=HintResponse)
 def get_hint(
     game_id: str,
+    index: IndexDep,
     reveal_index: int = 0,
-    index: dict[str, list[str]] = Depends(get_index),
 ) -> HintResponse:
     state = _games.get(game_id)
     if state is None:
