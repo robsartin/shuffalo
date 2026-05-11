@@ -85,9 +85,17 @@ describe("App — completed rounds ladder", () => {
     fireEvent.keyDown(window, { key: "r" });
     fireEvent.keyDown(window, { key: "t" });
     fireEvent.keyDown(window, { key: "s" });
-    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
 
-    const ladder = await screen.findByLabelText(/completed rounds/i, {}, { timeout: 3000 });
+    // Wait for Submit to be enabled — React 18 may not flush the keyDown
+    // state updates synchronously, leaving the button momentarily disabled.
+    const submitBtn = await waitFor(() => {
+      const btn = screen.getByRole("button", { name: /submit/i });
+      expect(btn).not.toBeDisabled();
+      return btn;
+    });
+    fireEvent.click(submitBtn);
+
+    const ladder = await screen.findByLabelText(/completed rounds/i, {}, { timeout: 8000 });
     expect(ladder).toHaveTextContent(/4.*ARTS/);
   });
 
@@ -100,10 +108,16 @@ describe("App — completed rounds ladder", () => {
     fireEvent.keyDown(window, { key: "r" });
     fireEvent.keyDown(window, { key: "t" });
     fireEvent.keyDown(window, { key: "s" });
-    fireEvent.click(screen.getByRole("button", { name: /submit/i }));
+
+    const submitBtn = await waitFor(() => {
+      const btn = screen.getByRole("button", { name: /submit/i });
+      expect(btn).not.toBeDisabled();
+      return btn;
+    });
+    fireEvent.click(submitBtn);
 
     // findBy waits until the ladder appears (covers CI timing jitter).
-    const ladder = await screen.findByLabelText(/completed rounds/i, {}, { timeout: 3000 });
+    const ladder = await screen.findByLabelText(/completed rounds/i, {}, { timeout: 8000 });
     expect(ladder.querySelectorAll(".chain-letter.user")).toHaveLength(4);
     expect(ladder.querySelectorAll(".chain-letter.hinted")).toHaveLength(0);
   });
